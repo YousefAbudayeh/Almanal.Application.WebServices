@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.2" />
+		<PackageReference Include="Scalar.AspNetCore" Version="2.13.14" />
+		<PackageReference Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Almanal.Staff.Domain\Almanal.Staff.Domain.csproj" />
+		<ProjectReference Include="..\Almanal.Staff.Shared\Almanal.Staff.Shared.csproj" />
+		<ProjectReference Include="..\Almanal.Application.Common\Almanal.Application.Common.csproj" />
+		<ProjectReference Include="..\Almanal.Application.Domain\Almanal.Application.Domain.csproj" />
+		<ProjectReference Include="..\Almanal.Application.Identity\Almanal.Application.Identity.csproj" />
+		<ProjectReference Include="..\Almanal.Application.Infrastructure\Almanal.Application.Infrastructure.csproj" />
+		<ProjectReference Include="..\Almanal.Application.Persistence\Almanal.Application.Persistence.csproj" />
+	</ItemGroup>
+
+</Project>

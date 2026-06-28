@@ -1,0 +1,276 @@
+﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+    "migrationId" character varying(150) NOT NULL,
+    "productVersion" character varying(32) NOT NULL,
+    CONSTRAINT "pK___EFMigrationsHistory" PRIMARY KEY ("migrationId")
+);
+
+START TRANSACTION;
+CREATE TABLE "auctionCompanies" (
+    id uuid NOT NULL,
+    "auctionCoUid" uuid NOT NULL,
+    "auctionCoCr" text NOT NULL,
+    "auctionCoName" text NOT NULL,
+    CONSTRAINT "pK_auctionCompanies" PRIMARY KEY (id)
+);
+
+CREATE TABLE "brandMasters" (
+    "makerBrandCode" uuid NOT NULL,
+    "makerBrandNameEn" text NOT NULL,
+    CONSTRAINT "pK_brandMasters" PRIMARY KEY ("makerBrandCode")
+);
+
+CREATE TABLE "collectionReceipts" (
+    id uuid NOT NULL,
+    "calculationReqUid" uuid NOT NULL,
+    "responseDate" timestamp with time zone NOT NULL,
+    receipt1 text NOT NULL,
+    receipt2 text NOT NULL,
+    CONSTRAINT "pK_collectionReceipts" PRIMARY KEY (id)
+);
+
+CREATE TABLE "customerAccountEstablishments" (
+    "customerEstUid" uuid NOT NULL,
+    "establishmentNameEn" text NOT NULL,
+    "phoneNumber" text NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "updatedAt" timestamp with time zone NOT NULL,
+    CONSTRAINT "pK_customerAccountEstablishments" PRIMARY KEY ("customerEstUid")
+);
+
+CREATE TABLE "deliveryTransferOrderHeaders" (
+    "deliveryOrderUid" uuid NOT NULL,
+    "orderRefNumber" text NOT NULL,
+    "fromWarehouseUid" uuid NOT NULL,
+    "destinationWarehouseUid" uuid NOT NULL,
+    "financeCoUid" uuid NOT NULL,
+    "auctionCoUid" uuid NOT NULL,
+    CONSTRAINT "pK_deliveryTransferOrderHeaders" PRIMARY KEY ("deliveryOrderUid")
+);
+
+CREATE TABLE "financeCompanies" (
+    "financeCoUid" uuid NOT NULL,
+    "financeCoCr" text NOT NULL,
+    "financeCoName" text NOT NULL,
+    CONSTRAINT "pK_financeCompanies" PRIMARY KEY ("financeCoUid")
+);
+
+CREATE TABLE "handoverLetters" (
+    "deliveryOrderUid" uuid NOT NULL,
+    "responseDate" timestamp with time zone NOT NULL,
+    "letterNumber" text NOT NULL,
+    CONSTRAINT "pK_handoverLetters" PRIMARY KEY ("deliveryOrderUid")
+);
+
+CREATE TABLE "invoicingTransactions" (
+    "invoiceId" uuid NOT NULL,
+    "invoiceDate" timestamp with time zone NOT NULL,
+    "exitId" uuid NOT NULL,
+    "financeCoUid" uuid NOT NULL,
+    "auctionCoUid" uuid NOT NULL,
+    CONSTRAINT "pK_invoicingTransactions" PRIMARY KEY ("invoiceId")
+);
+
+CREATE TABLE "staffAccounts" (
+    "staffAccountUid" uuid NOT NULL,
+    email text NOT NULL,
+    "staffNo" text NOT NULL,
+    "staffNameAr" text NOT NULL,
+    "staffRoleType" smallint NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "isActive" boolean NOT NULL,
+    CONSTRAINT "pK_staffAccounts" PRIMARY KEY ("staffAccountUid")
+);
+
+CREATE TABLE "warehouseMasters" (
+    "warehouseUid" uuid NOT NULL,
+    "warehouseName" text NOT NULL,
+    CONSTRAINT "pK_warehouseMasters" PRIMARY KEY ("warehouseUid")
+);
+
+CREATE TABLE "warehouseUsers" (
+    "warehouseUserId" uuid NOT NULL,
+    "warehouseUid" uuid NOT NULL,
+    "staffNameAr" text NOT NULL,
+    email text NOT NULL,
+    "staffRoleType" smallint NOT NULL,
+    CONSTRAINT "pK_warehouseUsers" PRIMARY KEY ("warehouseUserId")
+);
+
+CREATE TABLE "productMasters" (
+    "makerProductCode" uuid NOT NULL,
+    "makerBrandCode" uuid NOT NULL,
+    "makerProductNameEn" text NOT NULL,
+    "brandMakerBrandCode" uuid NOT NULL,
+    CONSTRAINT "pK_productMasters" PRIMARY KEY ("makerProductCode"),
+    CONSTRAINT "fK_productMasters_brandMasters_brandMakerBrandCode" FOREIGN KEY ("brandMakerBrandCode") REFERENCES "brandMasters" ("makerBrandCode") ON DELETE CASCADE
+);
+
+CREATE TABLE "customerAccounts" (
+    "customerAccountUid" uuid NOT NULL,
+    "customerEstUid" uuid NOT NULL,
+    "phoneNumber" text NOT NULL,
+    "customerId" text NOT NULL,
+    "createdAt" timestamp with time zone NOT NULL,
+    "establishmentCustomerEstUid" uuid NOT NULL,
+    CONSTRAINT "pK_customerAccounts" PRIMARY KEY ("customerAccountUid"),
+    CONSTRAINT "fK_customerAccounts_customerAccountEstablishments_establishmen~" FOREIGN KEY ("establishmentCustomerEstUid") REFERENCES "customerAccountEstablishments" ("customerEstUid") ON DELETE CASCADE
+);
+
+CREATE TABLE "customerAccountPasswords" (
+    "passwordUid" uuid NOT NULL,
+    "customerAccountUid" uuid NOT NULL,
+    "staffAccountUid" uuid,
+    "warehouseAccountUid" uuid,
+    password text NOT NULL,
+    salt text NOT NULL,
+    "expiryDate" timestamp with time zone NOT NULL,
+    "usedAt" timestamp with time zone NOT NULL,
+    "isUsed" boolean NOT NULL,
+    "customerAccountUid1" uuid NOT NULL,
+    "staffAccountUid1" uuid,
+    "warehouseUserId" uuid,
+    CONSTRAINT "pK_customerAccountPasswords" PRIMARY KEY ("passwordUid"),
+    CONSTRAINT "fK_customerAccountPasswords_customerAccounts_customerAccountUi~" FOREIGN KEY ("customerAccountUid1") REFERENCES "customerAccounts" ("customerAccountUid") ON DELETE CASCADE,
+    CONSTRAINT "fK_customerAccountPasswords_staffAccounts_staffAccountUid1" FOREIGN KEY ("staffAccountUid1") REFERENCES "staffAccounts" ("staffAccountUid"),
+    CONSTRAINT "fK_customerAccountPasswords_warehouseUsers_warehouseUserId" FOREIGN KEY ("warehouseUserId") REFERENCES "warehouseUsers" ("warehouseUserId")
+);
+
+CREATE TABLE "vehicleInCustody" (
+    "caseId" uuid NOT NULL,
+    "makerProductCode" uuid NOT NULL,
+    "currentWarehouseUid" uuid NOT NULL,
+    "customerAccountUid" uuid NOT NULL,
+    "financeCoUid" uuid,
+    "auctionCoUid" uuid,
+    "isReturnedToLessee" boolean NOT NULL,
+    "isPurchasedByAuctionCo" boolean NOT NULL,
+    "productMakerProductCode" uuid NOT NULL,
+    "currentWarehouseWarehouseUid" uuid NOT NULL,
+    CONSTRAINT "pK_vehicleInCustody" PRIMARY KEY ("caseId"),
+    CONSTRAINT "fK_vehicleInCustody_auctionCompanies_auctionCoUid" FOREIGN KEY ("auctionCoUid") REFERENCES "auctionCompanies" (id),
+    CONSTRAINT "fK_vehicleInCustody_customerAccounts_customerAccountUid" FOREIGN KEY ("customerAccountUid") REFERENCES "customerAccounts" ("customerAccountUid") ON DELETE CASCADE,
+    CONSTRAINT "fK_vehicleInCustody_financeCompanies_financeCoUid" FOREIGN KEY ("financeCoUid") REFERENCES "financeCompanies" ("financeCoUid"),
+    CONSTRAINT "fK_vehicleInCustody_productMasters_productMakerProductCode" FOREIGN KEY ("productMakerProductCode") REFERENCES "productMasters" ("makerProductCode") ON DELETE CASCADE,
+    CONSTRAINT "fK_vehicleInCustody_warehouseMasters_currentWarehouseWarehouse~" FOREIGN KEY ("currentWarehouseWarehouseUid") REFERENCES "warehouseMasters" ("warehouseUid") ON DELETE CASCADE
+);
+
+CREATE TABLE "auctionCoVehiclePurchaseRequests" (
+    id uuid NOT NULL,
+    "purchaseRequestNumber" uuid NOT NULL,
+    "financeCompanyUid" uuid NOT NULL,
+    "caseId" uuid NOT NULL,
+    "auctionCompanyUid" uuid NOT NULL,
+    "financeCompanyFinanceCoUid" uuid NOT NULL,
+    "auctionCompanyId" uuid NOT NULL,
+    "vehicleCaseId" uuid NOT NULL,
+    CONSTRAINT "pK_auctionCoVehiclePurchaseRequests" PRIMARY KEY (id),
+    CONSTRAINT "fK_auctionCoVehiclePurchaseRequests_auctionCompanies_auctionCo~" FOREIGN KEY ("auctionCompanyId") REFERENCES "auctionCompanies" (id) ON DELETE CASCADE,
+    CONSTRAINT "fK_auctionCoVehiclePurchaseRequests_financeCompanies_financeCo~" FOREIGN KEY ("financeCompanyFinanceCoUid") REFERENCES "financeCompanies" ("financeCoUid") ON DELETE CASCADE,
+    CONSTRAINT "fK_auctionCoVehiclePurchaseRequests_vehicleInCustody_vehicleCa~" FOREIGN KEY ("vehicleCaseId") REFERENCES "vehicleInCustody" ("caseId") ON DELETE CASCADE
+);
+
+CREATE TABLE "deliveryTransferOrderDetails" (
+    "deliveryOrderUid" uuid NOT NULL,
+    "caseId" uuid NOT NULL,
+    "headerDeliveryOrderUid" uuid NOT NULL,
+    "vehicleCaseId" uuid NOT NULL,
+    CONSTRAINT "pK_deliveryTransferOrderDetails" PRIMARY KEY ("deliveryOrderUid"),
+    CONSTRAINT "fK_deliveryTransferOrderDetails_deliveryTransferOrderHeaders_h~" FOREIGN KEY ("headerDeliveryOrderUid") REFERENCES "deliveryTransferOrderHeaders" ("deliveryOrderUid") ON DELETE CASCADE,
+    CONSTRAINT "fK_deliveryTransferOrderDetails_vehicleInCustody_vehicleCaseId" FOREIGN KEY ("vehicleCaseId") REFERENCES "vehicleInCustody" ("caseId") ON DELETE CASCADE
+);
+
+CREATE TABLE "duesAndFeesRequests" (
+    "calculationRequestUid" uuid NOT NULL,
+    "requestDateTime" timestamp with time zone NOT NULL,
+    "caseId" uuid NOT NULL,
+    "vehicleCaseId" uuid NOT NULL,
+    CONSTRAINT "pK_duesAndFeesRequests" PRIMARY KEY ("calculationRequestUid"),
+    CONSTRAINT "fK_duesAndFeesRequests_vehicleInCustody_vehicleCaseId" FOREIGN KEY ("vehicleCaseId") REFERENCES "vehicleInCustody" ("caseId") ON DELETE CASCADE
+);
+
+CREATE TABLE "warehouseEntries" (
+    "entryId" uuid NOT NULL,
+    "caseId" uuid NOT NULL,
+    "warehouseUid" uuid NOT NULL,
+    "driverId" text NOT NULL,
+    "driverName" text NOT NULL,
+    "deliveryOrderUid" uuid NOT NULL,
+    "enteredAt" timestamp with time zone NOT NULL,
+    "vehicleCaseId" uuid NOT NULL,
+    "warehouseUid1" uuid NOT NULL,
+    CONSTRAINT "pK_warehouseEntries" PRIMARY KEY ("entryId"),
+    CONSTRAINT "fK_warehouseEntries_vehicleInCustody_vehicleCaseId" FOREIGN KEY ("vehicleCaseId") REFERENCES "vehicleInCustody" ("caseId") ON DELETE CASCADE,
+    CONSTRAINT "fK_warehouseEntries_warehouseMasters_warehouseUid1" FOREIGN KEY ("warehouseUid1") REFERENCES "warehouseMasters" ("warehouseUid") ON DELETE CASCADE
+);
+
+CREATE TABLE "warehouseExits" (
+    "exitId" uuid NOT NULL,
+    "caseId" uuid NOT NULL,
+    "warehouseUid" uuid NOT NULL,
+    "receiverId" text NOT NULL,
+    "receiverName" text NOT NULL,
+    "deliveryOrderUid" uuid NOT NULL,
+    "exitedAt" timestamp with time zone NOT NULL,
+    "vehicleCaseId" uuid NOT NULL,
+    "warehouseUid1" uuid NOT NULL,
+    CONSTRAINT "pK_warehouseExits" PRIMARY KEY ("exitId"),
+    CONSTRAINT "fK_warehouseExits_vehicleInCustody_vehicleCaseId" FOREIGN KEY ("vehicleCaseId") REFERENCES "vehicleInCustody" ("caseId") ON DELETE CASCADE,
+    CONSTRAINT "fK_warehouseExits_warehouseMasters_warehouseUid1" FOREIGN KEY ("warehouseUid1") REFERENCES "warehouseMasters" ("warehouseUid") ON DELETE CASCADE
+);
+
+CREATE TABLE "duesAndFeesCalculations" (
+    "calculationRequestUid" uuid NOT NULL,
+    "responseDateTime" timestamp with time zone NOT NULL,
+    "chargeCode" text NOT NULL,
+    "chargeDescription" text NOT NULL,
+    "requestCalculationRequestUid" uuid NOT NULL,
+    CONSTRAINT "pK_duesAndFeesCalculations" PRIMARY KEY ("calculationRequestUid"),
+    CONSTRAINT "fK_duesAndFeesCalculations_duesAndFeesRequests_requestCalculat~" FOREIGN KEY ("requestCalculationRequestUid") REFERENCES "duesAndFeesRequests" ("calculationRequestUid") ON DELETE CASCADE
+);
+
+CREATE INDEX "iX_auctionCoVehiclePurchaseRequests_auctionCompanyId" ON "auctionCoVehiclePurchaseRequests" ("auctionCompanyId");
+
+CREATE INDEX "iX_auctionCoVehiclePurchaseRequests_financeCompanyFinanceCoUid" ON "auctionCoVehiclePurchaseRequests" ("financeCompanyFinanceCoUid");
+
+CREATE INDEX "iX_auctionCoVehiclePurchaseRequests_vehicleCaseId" ON "auctionCoVehiclePurchaseRequests" ("vehicleCaseId");
+
+CREATE INDEX "iX_customerAccountPasswords_customerAccountUid1" ON "customerAccountPasswords" ("customerAccountUid1");
+
+CREATE INDEX "iX_customerAccountPasswords_staffAccountUid1" ON "customerAccountPasswords" ("staffAccountUid1");
+
+CREATE INDEX "iX_customerAccountPasswords_warehouseUserId" ON "customerAccountPasswords" ("warehouseUserId");
+
+CREATE INDEX "iX_customerAccounts_establishmentCustomerEstUid" ON "customerAccounts" ("establishmentCustomerEstUid");
+
+CREATE INDEX "iX_deliveryTransferOrderDetails_headerDeliveryOrderUid" ON "deliveryTransferOrderDetails" ("headerDeliveryOrderUid");
+
+CREATE INDEX "iX_deliveryTransferOrderDetails_vehicleCaseId" ON "deliveryTransferOrderDetails" ("vehicleCaseId");
+
+CREATE INDEX "iX_duesAndFeesCalculations_requestCalculationRequestUid" ON "duesAndFeesCalculations" ("requestCalculationRequestUid");
+
+CREATE INDEX "iX_duesAndFeesRequests_vehicleCaseId" ON "duesAndFeesRequests" ("vehicleCaseId");
+
+CREATE INDEX "iX_productMasters_brandMakerBrandCode" ON "productMasters" ("brandMakerBrandCode");
+
+CREATE INDEX "iX_vehicleInCustody_auctionCoUid" ON "vehicleInCustody" ("auctionCoUid");
+
+CREATE INDEX "iX_vehicleInCustody_currentWarehouseWarehouseUid" ON "vehicleInCustody" ("currentWarehouseWarehouseUid");
+
+CREATE INDEX "iX_vehicleInCustody_customerAccountUid" ON "vehicleInCustody" ("customerAccountUid");
+
+CREATE INDEX "iX_vehicleInCustody_financeCoUid" ON "vehicleInCustody" ("financeCoUid");
+
+CREATE INDEX "iX_vehicleInCustody_productMakerProductCode" ON "vehicleInCustody" ("productMakerProductCode");
+
+CREATE INDEX "iX_warehouseEntries_vehicleCaseId" ON "warehouseEntries" ("vehicleCaseId");
+
+CREATE INDEX "iX_warehouseEntries_warehouseUid1" ON "warehouseEntries" ("warehouseUid1");
+
+CREATE INDEX "iX_warehouseExits_vehicleCaseId" ON "warehouseExits" ("vehicleCaseId");
+
+CREATE INDEX "iX_warehouseExits_warehouseUid1" ON "warehouseExits" ("warehouseUid1");
+
+INSERT INTO "__EFMigrationsHistory" ("migrationId", "productVersion")
+VALUES ('20260628190805_Initial_Create', '10.0.9');
+
+COMMIT;

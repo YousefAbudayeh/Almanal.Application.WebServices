@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Almanal.Application.Common/Almanal.Application.Common.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="Almanal.Application.Domain/Almanal.Application.Domain.csproj" Id="8481ff1e-e28d-4b4c-a23d-079dbb8054a2" />
+    <Project Path="Almanal.Application.Identity/Almanal.Application.Identity.csproj" />
+    <Project Path="Almanal.Application.Infrastructure/Almanal.Application.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Almanal.Application.Persistence/Almanal.Application.Persistence.csproj" />
+  </Folder>
+  <Folder Name="/Staff/">
+    <Project Path="Almanal.Staff.Domain/Almanal.Staff.Domain.csproj" Id="466f49a7-2cc6-42fd-bb24-ff2a7bbb803f" />
+    <Project Path="Almanal.Staff.Shared/Almanal.Staff.Shared.csproj" Id="c434a858-7494-4641-a73f-e41da51f2ef8" />
+    <Project Path="Almanal.Staff.WebApi/Almanal.Staff.WebApi.csproj" Id="46e810b5-1b87-4b56-abb7-8205ce56ea5a" />
+  </Folder>
+  <Project Path="Almanal.Application.WebServices/Almanal.Application.WebServices.csproj" />
+</Solution>
